@@ -132,8 +132,12 @@ const ppl=r=>S.fam.people.filter(p=>!r||p.r===r);
 const who=id=>S.fam.people.find(p=>p.id===id);
 const nm=id=>(who(id)||{n:'alguien'}).n;
 const colOf=id=>COLS[((who(id)||{c:0}).c||0)%COLS.length];
-const holOf=d=>S.fam.hol.find(h=>h.a<=d&&d<=h.b);
-const dayOf=d=>{const o=S.fam.over[d];if(o)return o;const t=S.fam.tpl[dow(d)];return holOf(d)?{...t,b:{}}:t};
+// Cada periodo dice a quién afecta: 'k' = sin cole, o el id de un adulto = vacaciones. Los antiguos, sin q, son sin cole
+const holQ=h=>Array.isArray(h.q)&&h.q.length?h.q:['k'];
+const holOf=d=>S.fam.hol.find(h=>h.a<=d&&d<=h.b&&holQ(h).includes('k'));
+const vacOf=(d,p)=>S.fam.hol.find(h=>h.a<=d&&d<=h.b&&holQ(h).includes(p));
+const sinTrab=(w,ps)=>{const o={...w};for(const p of ps)if(o[p])o[p]=o[p].filter(s=>s.length>2);return o};
+const dayOf=d=>{const o=S.fam.over[d];if(o)return o;const t=S.fam.tpl[dow(d)];const v=ppl('a').filter(p=>vacOf(d,p.id)).map(p=>p.id);return holOf(d)||v.length?{...t,b:holOf(d)?{}:t.b,w:sinTrab(t.w,v)}:t};
 const okR=x=>x[0]&&x[1];
 // Ocupaciones de un adulto: [desde, hasta, nombre]. Sin nombre es trabajo; con nombre, otra actividad (deporte, médico...)
 const shifts=(d,p)=>(dayOf(d).w[p]||[]).filter(okR).map(s=>{const a=mins(s[0]),b=mins(s[1]);return{a,b:b>a?b:b+1440,n:s[2]||''}}).sort((x,y)=>x.a-y.a);

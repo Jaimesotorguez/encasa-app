@@ -10,8 +10,8 @@ const tubo=async(u,s)=>new Uint8Array(await new Response(new Blob([u]).stream().
 const aes=k=>C.importKey('raw',k,'AES-GCM',false,['encrypt','decrypt']);
 async function cifra(key,t){const iv=azar(12),z=await tubo(te.encode(t),new CompressionStream('gzip'));return une(te.encode('EC1'),iv,new Uint8Array(await C.encrypt({name:'AES-GCM',iv},await aes(key),z)))}
 async function descifra(key,u){try{if(u.length<32||td.decode(u.subarray(0,3))!=='EC1')throw 0;return td.decode(await tubo(new Uint8Array(await C.decrypt({name:'AES-GCM',iv:u.slice(3,15)},await aes(key),u.slice(15))),new DecompressionStream('gzip')))}catch(e){throw falta('llave')}}
-async function http(m,path,token,etag,body){let r,t;const h={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};if(etag)h['If-None-Match']=etag;if(body)h['Content-Type']='application/json';
-  const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),25000);
+async function http(m,path,token,etag,body,seg=25){let r,t;const h={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};if(etag)h['If-None-Match']=etag;if(body)h['Content-Type']='application/json';
+  const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),seg*1000);
   try{r=await fetch(API+path,{method:m,headers:h,body,cache:'no-store',signal:ab.signal,credentials:'omit',referrerPolicy:'no-referrer'});t=r.status===304?'':await r.text()}catch(e){throw falta('red')}finally{clearTimeout(tm)}
   const s=r.status;if(s===401)throw falta('clave');if(s===429||(s===403&&(r.headers.get('x-ratelimit-remaining')==='0'||r.headers.get('retry-after'))))throw falta('espera');if(s>=500)throw falta('github');
   let j={};try{j=t?JSON.parse(t):{}}catch(e){}return{s,j,etag:r.headers.get('etag')||'',exp:r.headers.get('github-authentication-token-expiration')}}
@@ -26,6 +26,10 @@ async function invita(c,p){const sal=azar(16),iv=azar(12);return'ENCASA1.'+url64
 async function acepta(code,p){const i=code.indexOf('ENCASA1.');if(i<0)throw falta('codigo');let u;try{u=de64(code.slice(i+8).replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/'))}catch(e){throw falta('codigo')}if(u.length<45)throw falta('codigo');
   let c;try{c=JSON.parse(td.decode(await C.decrypt({name:'AES-GCM',iv:u.slice(16,28)},await deriva(p,u.slice(0,16)),u.slice(28))))}catch(e){throw falta('invitacion')}if(!/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(c.repo||''))throw falta('codigo');return c}
 function clave(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';while(s.length<10){const x=azar(1)[0];if(x<a.length*8)s+=a[x%a.length]}return s.slice(0,5)+'-'+s.slice(5)}
+// Lectura con Claude: el pedido va a la rama «ia» del repositorio privado y GitHub deja allí la respuesta
+async function iaSube(c,id,o){const body=JSON.stringify({message:'Pedido',branch:'ia',content:b64(te.encode(JSON.stringify(o)))});for(let i=0;;i++){const r=await http('PUT',`/repos/${c.repo}/contents/pedidos/${id}.json`,c.token,'',body,120);
+  if(r.s===200||r.s===201)return{st:'ok',id};if((r.s===409||r.s===422)&&i<3){await new Promise(z=>setTimeout(z,1200*(i+1)));continue}throw falta(r.s===404?'sinrama':r.s===403?'permiso':r.s===413?'pesado':'github')}}
+async function iaMira(c,id){const r=await http('GET',`/repos/${c.repo}/contents/respuestas/${id}.json?ref=ia`,c.token);if(r.s===404)return{st:'espera',id};if(r.s!==200||r.j.encoding!=='base64')throw falta('github');return{st:'listo',id,text:td.decode(de64(r.j.content))}}
 const cfg=()=>{try{return JSON.parse(get('encasa.nube'))}catch(e){return null}};let prueba=null;
 const hilo=(k,f)=>{f().catch(e=>({st:'error',err:e.c||'otro'})).then(r=>onNube(k,JSON.stringify(r)))};
 const alta=async c=>{const n=cfg(),r=await baja(c);prueba=c;return{...r,misma:!!n&&n.key===c.key}};
@@ -47,6 +51,9 @@ window.Native={
  nubeConfirmar:()=>hilo('listo',async()=>{if(!prueba||!set('encasa.nube',JSON.stringify(prueba)))throw falta('otro');prueba=null;return{st:'ok'}}),
  nubeInvitar:()=>hilo('invita',async()=>{const p=clave();return{st:'ok',clave:p,codigo:await invita(cfg(),p)}}),
  nubeBajar:e=>hilo('baja',async()=>{const c=cfg();if(!c)throw falta('clave');return baja(c,e)}),
+ iaPedir:(id,o)=>hilo('iasube',async()=>{const c=cfg();if(!c)throw falta('clave');return iaSube(c,id,o)}),
+ iaMirar:id=>hilo('iamira',async()=>{const c=cfg();if(!c)throw falta('clave');return iaMira(c,id)}),
+ iaPagina:q=>{const c=cfg();return c?'https://github.com/'+c.repo+({clave:'/settings/secrets/actions/new',marcha:'/actions'}[q]||''):'https://github.com'},
  nubeSubir:(t,s)=>hilo('sube',async()=>{const c=cfg();if(!c)throw falta('clave');return sube(c,t,s)})
 };
 navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});

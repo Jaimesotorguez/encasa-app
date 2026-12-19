@@ -9,7 +9,7 @@ function hoyPantallas(){
 V.hoy=()=>{const t=today(),tm=addD(t,1),ws=famEmpty()?[]:warns(t),wm=famEmpty()?[]:warns(tm),pend=S.shop.items.filter(x=>!x.done).length,nx=addD(monday(t),7);
   const tk=S.tasks.filter(x=>!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),near=tk.filter(x=>x.due&&x.due<=addD(t,1)),show=(near.length?near:tk).slice(0,4);
   const lm=mons().pop(),vac=!week(nx).some(d=>slots().some(s=>ents(d,s).length));
-  return head('Hoy')+(window.avisoInstalar?avisoInstalar():'')+`<p class="fecha">${cap(DN[dow(t)])}, ${dt(t).getDate()} de ${MES[dt(t).getMonth()]}</p>
+  return head('Hoy')+(window.avisoInstalar?avisoInstalar():'')+(window.avisoIA?avisoIA():'')+`<p class="fecha">${cap(DN[dow(t)])}, ${dt(t).getDate()} de ${MES[dt(t).getMonth()]}</p>
   ${ws.length?`<div class="note bad">${ic('warn')}<ul>${ws.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
   <section class="hs">${secH('Para comer','tab',{t:'menu'})}${slots().map(s=>{const e=ents(t,s);return e.length?e.map((x,i)=>{const r=x.r&&recOf(x.r);return`<button class="he${x.x?' no':''}" data-a="${r?'rec':'ent'}" ${r?`data-id="${esc(r.id)}" data-p="${+x.p||4}"`:`data-d="${t}" data-m="${s}" data-i="${i}"`}>${r?plate(r):'<i class="dot"></i>'}<span><small>${MEALS[s]}</small>${esc(r?r.n:x.nm)}</span></button>`}).join(''):`<button class="he" data-a="pick" data-d="${t}" data-m="${s}"><i class="hueco">${ic('plus')}</i><span><small>${MEALS[s]}</small><em class="go">Elegir plato</em></span></button>`}).join('')}
   ${dow(t)>=4&&vac?`<div class="note"><p>La semana que viene aún no tiene menú.</p>${btn('prepara','Prepararlo','sec')}</div>`:''}</section>
