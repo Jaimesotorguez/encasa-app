@@ -149,6 +149,23 @@ caldoverd|Caldo de verduras|conservas|6|#DDC07A|s|||L
 guisante|Guisantes congelados|congel|77|#6DB33F|o|||
 vinoblanco|Vino blanco|bebidas|82|#EFE3A0|s|||L
 vinotinto|Vino tinto|bebidas|85|#6E1F33|s|||L
+mango|Mango|fruta|130|#F5A623|c|ud|100|
+lima|Lima|fruta|20|#8CC63F|o|ud|100|
+ajopolvo|Ajo en polvo|despensa|330|#F4EEDC|-|||
+edamame|Edamame pelado|congel|120|#7DB544|o|||
+burrata|Burrata|lacteos|310|#FDFAF2|o|ud|100|
+pesto|Pesto verde|conservas|450|#5E8C31|-|||
+jazmin|Arroz jazmín|seca|350|#FAF5E4|r|||
+pina|Piña natural|fruta|50|#F6D04D|c|||
+vinagrearroz|Vinagre de arroz|despensa|20|#eee|-|||L
+sesamo|Semillas de sésamo|despensa|570|#E9D9B0|-|||
+salmonahumado|Salmón ahumado|pesca|180|#F0805A|l|||M
+gochujang|Gochujang|despensa|200|#B3261E|-|||
+cayena|Cayena molida|despensa|300|#B8371F|-|||
+menta|Menta fresca|fruta|45|#3E9B57|h|||
+pera|Pera|fruta|90|#D9DB7A|c|ud|100|
+curryrojo|Pasta de curry rojo|despensa|110|#B8371F|-|||
+maracuya|Maracuyá|fruta|20|#F0B429|o|ud|100|
 `;
 const CATS = {cuchara:'De cuchara',arroz:'Arroz y pasta',carne:'Carne',pescado:'Pescado',verdura:'Verduras y ensaladas',rapida:'Huevos y cenas rápidas',desayuno:'Desayunos',postre:'Postres'};
 // Cantidades para 4 raciones. m: c = comida, n = cena, d = desayuno, p = postre
@@ -314,12 +331,49 @@ const REC_TXT = [
 ['fresasyogur','Copa de fresas, yogur y galleta','postre',10,'p','fresa 400,yogurgriego 3,galleta 80,miel 25',
  'Trocea las fresas y mézclalas con la miel.|Desmenuza las galletas.|Monta capas de galleta, yogur y fresas. Sirve fría.'],
 ['macedonia','Macedonia','postre',15,'p','naranja 3,manzana 1,platano 2,fresa 200,arandano 80',
- 'Exprime una de las naranjas.|Pela y trocea el resto de la fruta.|Mezcla todo con el zumo y enfría en la nevera.']
+ 'Exprime una de las naranjas.|Pela y trocea el resto de la fruta.|Mezcla todo con el zumo y enfría en la nevera.'],
+// ---- cenas para dos
+['langosmango','Tacos de langostinos con mango y aguacate','pescado',20,'n','gambas 250,tortillatrigo 5,mango 0.5,aguacate 1,zanahoria 1,lechuga 0.2,lima 0.5,yogur 1,aceite 5,pimenton 2,ajopolvo 1,sal 2,pimienta 1',
+ 'Mezcla el yogur con el zumo de lima, sal y pimienta. Reserva la salsa.|Corta el mango y el aguacate en dados. Ralla la zanahoria y corta la lechuga en tiras finas.|Aliña los langostinos con ajo en polvo, pimentón, sal y pimienta.|Saltéalos con el aceite 2-3 minutos, hasta que estén hechos.|Calienta las tortillas y rellénalas con la lechuga, la zanahoria, los langostinos, el mango y el aguacate.|Termina con la salsa de yogur y lima.',2],
+['bowlternera','Bowl asiático de ternera con salsa de cacahuete','carne',25,'n','filete 250,basmati 120,edamame 100,zanahoria 0.5,pimientorojo 0.5,pepino 0.5,soja 30,aceite 5,cacahuete 25,lima 0.5,miel 5,jengibre 0.5',
+ 'Cuece el arroz según el paquete.|Cuece el edamame unos minutos en agua hirviendo.|Para la salsa, mezcla el cacahuete, la mitad de la soja, el zumo de lima, dos cucharadas de agua, la miel y el jengibre rallado.|Corta las verduras en tiras finas y la ternera en tiras.|Saltea la ternera a fuego fuerte con el aceite. Añade el resto de la soja y dórala.|Reparte el arroz en los boles, coloca encima la carne, las verduras y el edamame, y añade la salsa.',2],
+['berenpizza','Berenjenas estilo pizza con burrata y pesto','verdura',30,'n','berenjena 2,burrata 1,triturado 100,cherry 120,pesto 30,oregano 1,sal 2,pimienta 1,aceite 10',
+ 'Precalienta el horno a 200 °C.|Corta las berenjenas a lo largo en láminas de 1,5 cm. Añade sal, pimienta y aceite.|Hornéalas 15 minutos.|Reparte por encima el tomate triturado, los cherry partidos y el orégano.|Hornea otros 8-10 minutos, hasta que estén tiernas.|Termina con la burrata desmenuzada y el pesto.',2],
+['teriyaki','Pollo teriyaki con piña y arroz jazmín','carne',30,'n','pechuga 300,jazmin 120,pina 150,soja 30,miel 20,vinagrearroz 5,ajo 1,jengibre 0.5,maizena 2,sesamo 5,aceite 10',
+ 'Cuece el arroz según el paquete.|Corta el pollo en dados y la piña en trozos.|Mezcla la soja, la miel, el vinagre, el ajo picado, el jengibre y la maicena con dos cucharadas de agua.|Dora el pollo con un poco de aceite, hasta que esté hecho por dentro.|Añade la piña y saltea 2 minutos.|Incorpora la salsa y cocina hasta que espese.|Sirve sobre el arroz con el sésamo.',2],
+['quesasalmon','Quesadillas de salmón ahumado, espinacas y queso crema','rapida',20,'n','tortillatrigo 4,salmonahumado 100,espinaca 80,quesocrema 80,rallado 40,limon 0.2,pimienta 1',
+ 'Saltea las espinacas hasta que reduzcan y escúrrelas bien.|Mezcla el queso crema con unas gotas de limón y pimienta, y úntalo en las tortillas.|Reparte las espinacas, el salmón y el queso rallado. Dobla las tortillas.|Dóralas en la sartén 2-3 minutos por cada lado.|Corta en triángulos y sirve calientes.',2],
+['berenfeta','Berenjenas rellenas de carne, tomate y feta','verdura',30,'n','berenjena 2,picadater 200,triturado 150,feta 50,cebolla 0.5,ajo 1,yogur 0.25,oregano 1,comino 1,aceite 10,sal 2,pimienta 1',
+ 'Parte las berenjenas por la mitad y haz cortes en la pulpa sin romper la piel.|Cocínalas tapadas en el microondas 7-9 minutos, hasta que estén blandas. Retira parte de la pulpa y pícala.|Sofríe la cebolla y el ajo. Añade la carne y cocínala hasta que se dore.|Incorpora la pulpa, el tomate, el comino y el orégano. Cocina 5-7 minutos.|Rellena las berenjenas, añade el feta y gratina unos minutos.|Sirve con una cucharada de yogur.',2],
+['pollocoreano','Pollo coreano con miel, soja y sésamo','carne',25,'n','pechuga 300,basmati 120,soja 30,miel 20,gochujang 6,ajo 1,jengibre 0.5,vinagrearroz 5,sesamo 5,cebolleta 1,aceite 10',
+ 'Cuece el arroz.|Mezcla la soja, la miel, el gochujang (opcional), el ajo, el jengibre y el vinagre.|Dora el pollo en dados con un poco de aceite.|Añade la salsa y cocina 3-4 minutos, removiendo, hasta que quede glaseado y hecho por dentro.|Sirve con el arroz, el sésamo y la cebolleta picada.',2],
+['salmonglaseado','Salmón glaseado con miel y mostaza, boniato y brócoli','pescado',30,'n','salmon 300,boniato 250,brocoli 250,mostaza 15,miel 20,limon 0.5,aceite 5,sal 2,pimienta 1',
+ 'Pela el boniato, córtalo en dados y cocínalo 5 minutos en el microondas.|Hornéalo con un poco de aceite a 200 °C durante 10 minutos.|Añade el brócoli en ramilletes y hornea otros 8-10 minutos.|Mezcla la mostaza, la miel y el limón, y pincela el salmón.|Cocina el salmón en la sartén o en el horno hasta que esté hecho.|Sirve con el boniato y el brócoli.',2],
+['tacosternera','Tacos mexicanos de ternera con salsa de aguacate','carne',25,'n','picadater 250,tortillatrigo 5,cebolla 0.5,pimientorojo 0.5,tomate 1,comino 2,pimenton 2,cayena 0.5,aguacate 1,yogur 0.5,lima 0.5,cilantro 0.2,sal 2,pimienta 1',
+ 'Sofríe la cebolla y el pimiento picados.|Añade la ternera y cocínala hasta que esté bien hecha.|Incorpora el comino, el pimentón, la cayena, la sal y la pimienta.|Tritura el aguacate con el yogur, la lima y una pizca de sal.|Calienta las tortillas y rellénalas con la carne, el tomate picado y la salsa.|Añade cilantro si te gusta.',2],
+['currygambas','Curry japonés ligero de gambas y leche de coco','pescado',25,'n','gambas 250,jazmin 120,cebolla 0.5,zanahoria 1,pimientorojo 0.5,cococrema 150,curry 3,soja 5,jengibre 0.2,aceite 10',
+ 'Cuece el arroz.|Sofríe la cebolla, la zanahoria y el pimiento en trozos pequeños.|Añade el curry y el jengibre, y remueve unos segundos.|Incorpora la leche de coco y la soja. Cocina a fuego suave 5-7 minutos.|Añade las gambas y cocínalas hasta que estén hechas.|Sirve sobre el arroz.',2],
+['solomillomanzana','Solomillo de cerdo con salsa de manzana y mostaza','carne',25,'n','solomillo 350,manzana 1,cebolla 0.5,mostaza 15,caldopollo 100,yogur 0.15,aceite 5,sal 2,pimienta 1',
+ 'Corta el solomillo en medallones y salpimienta.|Dóralos unos 2 minutos por cada lado y resérvalos.|En la misma sartén, sofríe la cebolla. Añade la manzana en dados y cocina 3 minutos.|Incorpora el caldo y la mostaza, cocina unos minutos y tritura si quieres una salsa fina.|Añade el yogur, devuelve el solomillo y termina la cocción hasta que esté hecho.',2],
+['bowltzatziki','Bowl mediterráneo de pollo crujiente con tzatziki','carne',30,'n','pechuga 300,basmati 120,pepino 1,tomate 1,cebollamorada 0.5,feta 40,panrallado 20,huevo 1,pimenton 2,oregano 1,yogurgriego 1,ajo 1,limon 0.3,menta 5,sal 2',
+ 'Cuece el arroz. También puedes usar cuscús.|Corta el pollo en tiras. Pásalo por huevo batido y por el pan rallado mezclado con pimentón y orégano.|Cocínalo en la freidora de aire a 190 °C durante 10-12 minutos, dándole la vuelta a mitad, o en la sartén, hasta que esté hecho por dentro.|Ralla la mitad del pepino y escúrrelo. Mézclalo con el yogur, el ajo, el limón, la menta y la sal.|Monta el bowl con el arroz, el pollo, el tomate, el resto del pepino, la cebolla y el feta.|Añade el tzatziki por encima.',2],
+['satay','Pollo satay con salsa de cacahuete y lima','carne',30,'n','pechuga 300,basmati 120,cacahuete 25,cococrema 100,soja 15,lima 0.5,miel 7,curry 2,ajo 1,jengibre 0.5,cilantro 0.2,aceite 10',
+ 'Cuece el arroz.|Corta el pollo en dados y dóralo con un poco de aceite.|Mezcla el cacahuete, la leche de coco, la soja, la lima, la miel, el curry, el ajo y el jengibre.|Vierte la salsa sobre el pollo y cocina a fuego suave 4-5 minutos, hasta que espese y el pollo esté hecho.|Sirve con el arroz y, si te gusta, cilantro.',2],
+['merluzaazafran','Merluza en salsa de azafrán con gambas y espárragos','pescado',25,'n','merluza 300,gambas 120,esparrago 200,cebolla 0.5,ajo 1,caldopesc 100,vinoblanco 50,azafran 0.5,harina 3,aceite 10,sal 2,pimienta 1',
+ 'Sofríe la cebolla y el ajo picados.|Añade los espárragos troceados y saltea 3 minutos. Incorpora la harina y remueve.|Vierte el vino y deja que se evapore el alcohol.|Añade el caldo y el azafrán, y cocina 3 minutos.|Coloca la merluza y cocínala unos minutos por cada lado.|Añade las gambas y cocina hasta que estén hechas.',2],
+['bulgogi','Ternera estilo coreano (bulgogi) con pera','carne',25,'n','filete 250,basmati 120,pera 0.5,soja 30,miel 7,ajo 1,jengibre 0.5,cebolla 0.5,sesamo 5,aceite 5',
+ 'Ralla la pera y mézclala con la soja, la miel, el ajo y el jengibre.|Corta la ternera en tiras muy finas y déjala marinar en la mezcla.|Cuece el arroz.|Saltea la cebolla en tiras a fuego fuerte.|Añade la ternera con su marinada y cocínala hasta que esté hecha y caramelizada.|Sirve con el arroz y el sésamo.',2],
+['curryrojogambon','Gambones al curry rojo con leche de coco','pescado',25,'n','gambas 275,jazmin 120,cococrema 150,curryrojo 6,pimientorojo 0.5,calabacin 0.5,cebolla 0.5,soja 5,lima 0.3,cilantro 0.2,aceite 10',
+ 'Cuece el arroz.|Sofríe la cebolla y el pimiento en tiras. Añade el calabacín y cocina unos minutos.|Incorpora la pasta de curry y remueve 30 segundos.|Añade la leche de coco y la soja. Cocina a fuego suave 5 minutos.|Incorpora los gambones y cocínalos hasta que estén hechos.|Termina con lima y cilantro, y sirve con el arroz.',2],
+['solomillonaranja','Solomillo de cerdo glaseado con naranja, soja y jengibre','carne',30,'n','solomillo 350,zanahoria 2,naranja 1,soja 15,miel 7,jengibre 0.5,ajo 1,maizena 3,aceite 15,sal 2,pimienta 1',
+ 'Corta las zanahorias en bastones y cocínalas con aceite y sal hasta que estén tiernas. Un chorrito de agua y una tapa lo aceleran.|Corta el solomillo en medallones, salpimienta, dóralos en otra sartén y resérvalos.|Mezcla el zumo de naranja, la soja, la miel, el ajo y el jengibre, y viértelo en la sartén del solomillo.|Añade la maicena disuelta en una cucharada de agua y cocina hasta que espese.|Devuelve el solomillo y termina la cocción hasta que esté hecho.|Sirve con las zanahorias y la salsa.',2],
+['pokesalmon','Poke templado de salmón con mango y maracuyá','pescado',25,'n','salmon 300,arroz 120,mango 0.5,aguacate 1,edamame 100,maracuya 1,soja 15,lima 0.5,miel 7,sesamo 5,aceite 3',
+ 'Cuece el arroz y el edamame según el paquete.|Corta el salmón en dados y cocínalo con unas gotas de aceite hasta que esté hecho.|Corta el mango y el aguacate en dados.|Mezcla la pulpa del maracuyá con la soja, la lima y la miel.|Reparte el arroz en los boles con el salmón, el mango, el aguacate y el edamame.|Aliña con la salsa y termina con el sésamo.',2]
 ];
 const ING = {};
 ING_TXT.trim().split('\n').forEach(l=>{const[id,n,sec,k,c,f,u,g,m]=l.split('|');ING[id]={id,n,sec,k:+k,c,f,u:u||'',g:+g||0,ml:(m||'').includes('L'),meat:(m||'').includes('M')}});
 const REC = {};
-REC_TXT.forEach(([id,n,cat,t,m,ing,s])=>{REC[id]={id,n,cat,t,m,sv:4,ing:ing.split(',').map(x=>{const[i,q]=x.trim().split(' ');return[i,+q]}),s:s.split('|')}});
+REC_TXT.forEach(([id,n,cat,t,m,ing,s,sv])=>{REC[id]={id,n,cat,t,m,sv:sv||4,ing:ing.split(',').map(x=>{const[i,q]=x.trim().split(' ');return[i,+q]}),s:s.split('|')}});
 const BASICS = ['Papel higiénico','Leche','Huevos','Pan','Café','Agua','Detergente','Lavavajillas','Papel de cocina','Bolsas de basura','Gel de ducha','Champú','Pasta de dientes','Servilletas','Yogures','Fruta variada'];
 // palabras clave para colocar lo que se añade a mano
 const KEYS = {
