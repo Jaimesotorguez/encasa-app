@@ -47,6 +47,8 @@ window.Native={
  web:()=>base,repo:()=>location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]+'/encasa':'',
  nubeEstado:()=>(cfg()||{}).repo||'',nubeBase:()=>get('encasa.base'),nubeGuardaBase:t=>set('encasa.base',t),nubeSalir(){LS.removeItem('encasa.nube');LS.removeItem('encasa.base')},
  nubeCrear:(repo,token)=>hilo('alta',async()=>{const n=cfg();await comprueba(repo,token);return alta({repo,token,key:n&&n.repo.toLowerCase()===repo.toLowerCase()?n.key:b64(azar(32))})}),
+ // Empezar de nuevo: llave nueva y los datos de este móvil en lugar de los que nadie puede abrir
+ nubeEmpezar:(repo,token,t)=>hilo('alta',async()=>{await comprueba(repo,token);const c={repo,token,key:b64(azar(32))},r=await http('GET',`/repos/${repo}/contents/${FILE}`,token);if(r.s!==200&&r.s!==404)throw falta(r.s===403?'permiso':'github');const z=await sube(c,t,r.s===200?r.j.sha:'');if(z.st!=='subido')throw falta('otro');prueba=c;return{st:'vacio',misma:false}}),
  nubeUnirse:(code,p)=>hilo('alta',async()=>alta(await acepta(code,p))),
  nubeConfirmar:()=>hilo('listo',async()=>{if(!prueba||!set('encasa.nube',JSON.stringify(prueba)))throw falta('otro');prueba=null;return{st:'ok'}}),
  nubeInvitar:()=>hilo('invita',async()=>{const p=clave();return{st:'ok',clave:p,codigo:await invita(cfg(),p)}}),
