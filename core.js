@@ -89,12 +89,12 @@ const mkEnt=r=>({id:uid(),r:r.id,nm:r.n,p:S.cfg.pers});
 const entK=e=>{const r=e.r&&recOf(e.r);return r?kcal(r):null};
 const dayK=d=>Object.values(S.plan[d]||{}).flat().reduce((s,e)=>s+(e.x?0:entK(e)||0),0);
 function eaten(id){const t=today(),o=[];for(const d in S.plan)if(d<=t)for(const m in S.plan[d])if(S.plan[d][m].some(e=>e.r===id&&!e.x))o.push(d);return o.sort().reverse()}
-function autoFill(m){const ds=week(m).filter(d=>d>=today()),near=new Set(),cc={};let n=0;
+function autoFill(m,solo,evita){const ds=week(m).filter(d=>d>=today()),near=new Set(),cc={};let n=0;
   for(let i=-14;i<14;i++){const d=addD(m,i);for(const k in S.plan[d]||{})for(const e of S.plan[d][k])if(e.r){near.add(e.r);if(i>=0&&i<7){const r=recOf(e.r);if(r)cc[r.cat]=(cc[r.cat]||0)+1}}}
   const all=allRec();
-  for(const d of ds)for(const s of slots()){if(ents(d,s).length)continue;
+  for(const d of ds)for(const s of slots()){if(ents(d,s).length||(solo&&(solo.d!==d||solo.m!==s)))continue;
     const prev=s==='n'?ents(d,'c').map(e=>(recOf(e.r)||{}).cat):[];
-    const ok=all.filter(r=>(r.m||'cn').includes(s));if(!ok.length)continue;
+    const ok=all.filter(r=>r.id!==evita&&(r.m||'cn').includes(s));if(!ok.length)continue;
     const mt=r=>r?r.ing.filter(x=>ingOf(x[0]).meat&&!x[0].startsWith('caldo')).map(x=>x[0].replace('fresco','')):[];const rec=new Set([...Object.values(S.plan[d]||{}),...Object.values(S.plan[addD(d,-1)]||{})].flat().flatMap(e=>mt(recOf(e.r))));
     const sc=r=>(mt(r).some(i=>rec.has(i))?3:0)+Math.random()*2+(near.has(r.id)?6:0)+(cc[r.cat]||0)*.9+(prev.includes(r.cat)?3:0)+(S.fav.includes(r.id)?-.8:0)+(dow(d)<5&&r.t>60?2.5:0);
     const r=ok.map(r=>[sc(r),r]).sort((a,b)=>a[0]-b[0])[0][1];addEnt(d,s,mkEnt(r));near.add(r.id);cc[r.cat]=(cc[r.cat]||0)+1;n++}
@@ -162,11 +162,14 @@ function segs(d,k){const bl=blocksOn(d,k),ca=(dayOf(d).c||[]).filter(c=>c.a&&c.b
         s=pv&&carer(pv.re)?{t:'w',p:[pv.re]}:!pv&&nx&&carer(nx.ll)?{t:'w',p:[nx.ll]}:{t:'x',p:[]}}}
     const l=o[o.length-1];if(l&&l.t===s.t&&l.n===s.n&&String(l.p)===String(s.p))l.b=c[i+1];else o.push({...s,a:c[i],b:c[i+1]})}
   return o}
-function warns(d){const o=[];for(const k of ppl('k')){for(const b of blocksOn(d,k.id)){const z=b.n||'Cole';
-      for(const[f,t,v]of[['ll',b.A-1,'llevar'],['re',b.B,'recoger']]){if(!who(b[f]))o.push(`Falta decidir quién va a ${v} a ${k.n} (${z}, ${hm(f==='ll'?b.A:b.B)})`);
-        else if(who(b[f]).r==='a'){const w=workOn(d,b[f]).find(w=>w[0]<=t&&t<w[1]);if(w)o.push(`${nm(b[f])} tiene que ${v} a ${k.n} a las ${hm(f==='ll'?b.A:b.B)}, pero a esa hora ${w[2]?'tiene '+w[2].toLowerCase():+who(b[f]).v?'trabaja o va de camino':'está trabajando'}`)}}}
-    for(const s of segs(d,k.id))if(s.t==='x')o.push(`Nadie está con ${k.n} de ${hm(s.a)} a ${hm(s.b)}`)}
-  return[...o,...warnCitas(d)]}
+const porque=(w,v)=>w[2]?'tiene '+w[2].toLowerCase():+v?'trabaja o va de camino':'está trabajando';
+// Por qué un adulto no puede llevar (ll) o recoger (re) a esa hora; null si puede
+const choca=(d,p,f,t)=>who(p)&&who(p).r==='a'?workOn(d,p).find(w=>w[0]<=(f==='ll'?t-1:t)&&(f==='ll'?t-1:t)<w[1])||null:null;
+function warns(d){const o=[],pon=(k,a,b)=>{const x=o.find(x=>x.a===a&&x.b===b);x?x.k.push(k.n):o.push({a,b,k:[k.n]})};for(const k of ppl('k')){for(const b of blocksOn(d,k.id)){const z=b.n||'Cole';
+      for(const[f,t,v]of[['ll',b.A,'llevar'],['re',b.B,'recoger']]){if(!who(b[f]))pon(k,`Falta decidir quién va a ${v} a `,` (${z}, ${hm(t)})`);
+        else{const w=choca(d,b[f],f,t);if(w)pon(k,`${nm(b[f])} tiene que ${v} a `,` a las ${hm(t)}, pero a esa hora ${porque(w,who(b[f]).v)}`)}}}
+    for(const s of segs(d,k.id))if(s.t==='x')pon(k,'Nadie está con ',` de ${hm(s.a)} a ${hm(s.b)}`)}
+  return[...o.map(x=>x.a+listY(x.k)+x.b),...warnCitas(d)]}
 const famEmpty=()=>S.fam.tpl.every(t=>!Object.values(t.w).flat().length&&!Object.values(t.b).flat().length)&&!Object.keys(S.fam.over).length;
 
 // ---------- tareas
