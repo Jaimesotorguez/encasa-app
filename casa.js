@@ -138,7 +138,7 @@ const batErr={};
 function dice(m){charla=[...charla,m].slice(-30);lsP(CK,charla)}
 const cuerpoIA=(l,n)=>`<label class="btn sec ico" aria-label="Añadir foto o archivo">${ic('foto')}<input class="oc" type="file" multiple accept="image/*,.pdf,.docx" data-ia2="1" aria-label="Añadir foto o archivo"></label>`;
 const adj=l=>l.x.f.map((f,i)=>`<span class="adj">${esc(f.nombre)}${ib('cfuera','x','Quitar '+f.nombre,{i})}</span>`).join('');
-const sinIA=()=>!iaPuede()?'<p>Esto necesita la versión web de En casa.</p>':!N.on?`<p>Para hablar con Claude, la app tiene que estar sincronizada con GitHub.</p>${btn('nconf','Configurar con GitHub','pri full')}${btn('nunir','Unirme con una invitación','sec full')}`:`<p>Claude está desactivado en este móvil.</p>${btn('iacfg','Activarlo','pri full')}`;
+const sinIA=()=>!iaPuede()?'<p>Esto necesita la versión web de Nido.</p>':!N.on?`<p>Para hablar con Claude, la app tiene que estar sincronizada con GitHub.</p>${btn('nconf','Configurar con GitHub','pri full')}${btn('nunir','Unirme con una invitación','sec full')}`:`<p>Claude está desactivado en este móvil.</p>${btn('iacfg','Activarlo','pri full')}`;
 const pens=t=>`<div class="pens"><i></i><i></i><i></i><span>${t}</span></div>`;
 const EJ=['¿Quién recoge mañana?','El jueves salgo a las 8 de la tarde','Pediatra el martes a las 17:30','¿Cuándo comimos lentejas?','Faltan pañales y leche'];
 

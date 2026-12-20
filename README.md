@@ -1,4 +1,4 @@
-# En casa
+# Nido
 
 Aplicación web familiar: comidas, compra, horarios, citas, tareas, rutinas y cuentas.
 
