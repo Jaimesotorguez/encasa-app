@@ -30,7 +30,7 @@ const dRel=s=>{const n=diff(today(),s);return n===0?'hoy':n===1?'mañana':n===-1
 // ---------- estado
 const COLS=['#2C6FD1','#B5471B','#2E8B4A','#A83C88','#8A6200','#14808A','#6A4FC0','#B02A46'];
 const emptyDay=()=>({w:{},b:{},c:[]});
-const fresh=()=>({v:1,cfg:{pers:4,des:false,ok:false},plan:{},rec:{},ing:{},hid:[],fav:[],shop:{wk:null,from:null,sig:'',items:[]},bought:{},secMem:{},cnt:{},tasks:[],money:[],
+const fresh=()=>({v:1,cfg:{pers:4,des:false,ok:false},plan:{},rec:{},ing:{},hid:[],fav:[],shop:{wk:null,from:null,sig:'',items:[]},bought:{},secMem:{},cnt:{},tasks:[],money:[],diet:{},
   fam:{people:[{id:'a1',n:'Yo',r:'a',c:0},{id:'a2',n:'Mi mujer',r:'a',c:1},{id:'k1',n:'Niña 1',r:'k',c:3},{id:'k2',n:'Niña 2',r:'k',c:5}],tpl:[0,1,2,3,4,5,6].map(emptyDay),over:{},hol:[]}});
 const fill=o=>{const f=fresh();const r={...f,...o};r.cfg={...f.cfg,...o.cfg};r.shop={...f.shop,...o.shop};r.fam={...f.fam,...o.fam};for(const d in r.plan)for(const m in r.plan[d])r.plan[d][m].forEach((e,i)=>{if(!e.id)e.id=(e.r||e.nm)+'#'+i});return r};
 const Native=typeof window!=='undefined'?window.Native:null;

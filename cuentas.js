@@ -24,7 +24,7 @@ function mChart(l){const W=358,H=190,x0=64,x1=W-4,y0=H-22,y1=14,t0=l[0].d,sp=Mat
   ${l.map((x,i)=>{const a=i?(X(l[i-1])+X(x))/2:x0-10,b=i<l.length-1?(X(x)+X(l[i+1]))/2:W;return`<rect data-a="mpt" data-id="${esc(x.id)}" x="${a.toFixed(1)}" y="0" width="${Math.max(1,b-a).toFixed(1)}" height="${H}" fill="transparent"/>`}).join('')}</svg>`}
 const mRow=(t,v,n='')=>`<div class="mrow"><span>${t}${n?`<small>${n}</small>`:''}</span><b>${v}</b></div>`;
 function cuentasPantallas(){
-V.cuentas=()=>{const l=mons();if(!l.length)return head('Cuentas')+`<div class="empty"><h2>¿Cuánto tenéis?</h2><p>Apunta lo que hay en efectivo y lo que hay invertido. Hazlo una vez al mes y verás si vais ahorrando.</p>${btn('mon','Apuntar lo que tenemos','pri')}</div>`;
+V.cuentas=()=>{const l=mons(),ant=btn('mant',ic('plus')+'Añadir un apunte de antes','txt');if(!l.length)return head('Cuentas')+`<div class="empty"><h2>¿Cuánto tenéis?</h2><p>Apunta lo que hay en efectivo y lo que hay invertido. Hazlo una vez al mes y verás si vais ahorrando.</p>${btn('mon','Apuntar lo que tenemos','pri')}${ant}</div>`;
   const z=l[l.length-1],pv=l[l.length-2],t=mT(z),o=l.length>1?mSum(l):null;
   return head('Cuentas')+`<div class="mh"><span>En total</span><b>${eur(t)}</b><small>Apuntado ${dRel(z.d)}</small></div>
   <section class="mbox"><div class="mrow"><span><i class="sc"></i>Efectivo</span><b>${eur(z.c)}</b></div><div class="mrow"><span><i class="si"></i>Invertido</span><b>${eur(z.i)}</b></div></section>
@@ -33,18 +33,20 @@ V.cuentas=()=>{const l=mons();if(!l.length)return head('Cuentas')+`<div class="e
   ${mRow('Desde la última vez',eurS(mT(z)-mT(pv)),dY(pv.d))}${o.a!==pv?mRow('Desde el '+dY(o.a.d),eurS(o.ch)):''}${o.mes!=null?mRow('De media al mes',eurS(o.mes)):''}
   ${o.aho!=null?mRow(o.aho<0?'Habéis gastado de lo ahorrado':'Habéis ahorrado',o.aho<0?eur(-o.aho):eur(o.aho),'desde el '+dY(o.a.d))+mRow(o.mer<0?'La inversión ha bajado':'La inversión ha subido',eur(Math.abs(o.mer)),'sin contar lo que habéis metido'):'<p class="hint">Aquí se mezcla lo que ahorráis con lo que suba o baje la inversión. Para separarlo, indica cuánto metéis en ella al actualizar las cantidades.</p>'}</section>
   <section class="mbox"><h3>Evolución</h3>${mChart(l)}<p class="lg"><i class="sc"></i>Efectivo <i class="si"></i>Invertido</p></section>`:'<p class="hint mid">Cuando lo apuntes otro día, aquí verás si vais a más o a menos.</p>'}
-  <section class="tg"><h3>Lo apuntado</h3>${l.slice().reverse().slice(0,ui.mall?999:6).map(x=>`<button class="line" data-a="mon" data-id="${esc(x.id)}"><span>${dY(x.d)}<small>${eur(x.c)} en efectivo, ${eur(x.i)} invertido</small></span><em>${eur(mT(x))}</em></button>`).join('')}${l.length>6&&!ui.mall?btn('mall',`Ver todo (${l.length})`,'txt'):''}</section>`};
+  <section class="tg"><h3>Lo apuntado</h3>${ant}${l.slice().reverse().slice(0,ui.mall?999:6).map(x=>`<button class="line" data-a="mon" data-id="${esc(x.id)}"><span>${dY(x.d)}<small>${eur(x.c)} en efectivo, ${eur(x.i)} invertido</small></span><em>${eur(mT(x))}</em></button>`).join('')}${l.length>6&&!ui.mall?btn('mall',`Ver todo (${l.length})`,'txt'):''}</section>`};
 P.mon=l=>{const d=l.d,p=mons().filter(x=>x.d<d.d&&x.id!==l.id).pop(),f=(k,t,h='')=>`<label>${t}<input class="in eur" inputmode="${k==='ap'?'text':'decimal'}" data-b="${k}" value="${esc(d[k])}" placeholder="${h}" autocomplete="off"></label>`;
-  return sheet(l.id?'Cambiar lo apuntado':'¿Cuánto tenéis ahora?',`${f('c','Efectivo: cuentas del banco y dinero en mano',p?'Antes: '+eur(p.c):'0 €')}${f('i','Invertido: fondos, acciones, planes',p?'Antes: '+eur(p.i):'0 €')}
-  ${p&&!l.id?'<p class="hint">Si algo no ha cambiado, déjalo vacío.</p>':''}
+  const fe=`<label>Fecha<input class="in" type="date" data-b="d" data-r="1" max="${today()}" value="${esc(d.d)}"></label>`;return sheet(l.ant?'Apunte de antes':l.id?'Cambiar lo apuntado':'¿Cuánto tenéis ahora?',`${l.ant?fe:''}${f('c','Efectivo: cuentas del banco y dinero en mano',p?'Antes: '+eur(p.c):'0 €')}${f('i','Invertido: fondos, acciones, planes',p?'Antes: '+eur(p.i):'0 €')}
+  ${p&&!l.id&&!l.ant?'<p class="hint">Si algo no ha cambiado, déjalo vacío.</p>':''}
   ${p?f('ap','¿Cuánto habéis metido en inversión desde la última vez? (opcional)','Por ejemplo: 300')+`<p class="hint">Desde el ${dY(p.d)}. Así se separa lo que ahorráis de lo que gana o pierde la inversión. Si habéis sacado dinero, ponlo con un menos delante.</p>`:''}
-  <label>Fecha<input class="in" type="date" data-b="d" data-r="1" max="${today()}" value="${esc(d.d)}"></label>${l.id?btn('mdel','Borrar','txt bad'):''}`,btn('msave','Guardar','pri full'))};
+  ${l.ant?'':fe}${l.id?btn('mdel','Borrar','txt bad'):''}`,btn('msave','Guardar','pri full')+(l.ant?btn('msave','Guardar y añadir otro','sec full',{otro:1}):''))};
 Object.assign(A,{
 mon:e=>{const x=S.money.find(m=>m.id===(e.id||'m_'+today()));open('mon',{id:x&&x.id,d:x?{c:inEur(x.c),i:inEur(x.i),ap:inEur(x.ap),d:x.d}:{c:'',i:'',ap:'',d:today()}});if(!x)topL().el.querySelector('.eur').focus()},
-msave(){const l=topL(),d=l.d;if(!d.d)return toast('Elige la fecha');if(d.d>today())return toast('La fecha no puede ser futura');const p=mons().filter(x=>x.d<d.d&&x.id!==l.id).pop(),v={};
+mant:()=>open('mon',{ant:true,d:{c:'',i:'',ap:'',d:''}}),
+msave(ev){const l=topL(),d=l.d;if(!d.d)return toast('Elige la fecha');if(d.d>today())return toast('La fecha no puede ser futura');const p=mons().filter(x=>x.d<d.d&&x.id!==l.id).pop(),v={};
   for(const k of['c','i','ap']){v[k]=parseEur(d[k]);if(Number.isNaN(v[k]))return toast('Escribe solo números, por ejemplo 12.500')}
+  if(l.ant&&(v.c==null||v.i==null))return toast('Escribe las dos cantidades. Si no había nada, pon 0');
   if(v.c==null&&v.i==null&&!p)return toast('Escribe al menos una cantidad');
   const ex=S.money.find(x=>x.id==='m_'+d.d&&x.id!==l.id);for(const k of['c','i'])if(v[k]==null)v[k]=ex?ex[k]:p&&!l.id?p[k]:0;if(!p)v.ap=null;else if(v.ap==null&&ex)v.ap=ex.ap;
-  close();act('Cuentas guardadas',()=>{const id='m_'+d.d;S.money=S.money.filter(x=>x.id!==l.id&&x.id!==id);S.money.push({id,d:d.d,...v});ui.mp=null})},
+  close();act('Cuentas guardadas',()=>{const id='m_'+d.d;S.money=S.money.filter(x=>x.id!==l.id&&x.id!==id);S.money.push({id,d:d.d,...v});ui.mp=null});if(ev&&ev.otro){const n=mons().length;A.mant();toast(`Guardado. Ya tienes ${n} ${n===1?'apunte':'apuntes'}`)}},
 mdel(){const id=topL().id;close();act('Registro borrado',()=>S.money=S.money.filter(x=>x.id!==id))},
 mpt:e=>{ui.mp=e.id;render()},mall:()=>{ui.mall=true;render()}})}
