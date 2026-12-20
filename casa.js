@@ -28,16 +28,30 @@ const vozK=e=>(e.dataset.b||'')+'|'+(e.dataset.s||'');
 function enVoz(root){root.querySelectorAll(VOZ).forEach(e=>{if(e.parentNode.classList.contains('vz'))return;const w=document.createElement('span'),b=document.createElement('button');w.className='vz'+(e.tagName==='TEXTAREA'?' ar':'');e.replaceWith(w);b.type='button';b.className='mic'+(voz&&voz.k===vozK(e)?' oye':'');b.dataset.a='dicta';b.setAttribute('aria-label',voz&&voz.k===vozK(e)?'Parar de escuchar':'Dictar');b.innerHTML=ic('mic');w.append(e,b)})}
 const campo=k=>{const r=L.length?topL().el:$('#main');return[...r.querySelectorAll('.in')].find(e=>vozK(e)===k)};
 function marcaVoz(){document.querySelectorAll('.vz').forEach(w=>{const on=!!voz&&vozK(w.querySelector('.in'))===voz.k,b=w.querySelector('.mic');b.classList.toggle('oye',on);b.setAttribute('aria-label',on?'Parar de escuchar':'Dictar')})}
-function sinVoz(e){voz=null;marcaVoz();if(e){e.focus();toast('Pulsa el micrófono del teclado y habla')}}
-function dicta(e,fin){if(voz){const v=voz;voz=null;v.r.abort();marcaVoz();if(v.k===vozK(e))return}if(!SR)return sinVoz(e);
-  const k=vozK(e),antes=e.value.trim(),r=new SR();r.lang='es-ES';r.interimResults=true;r.maxAlternatives=1;const v=voz={r,k,ok:false};
-  const pon=t=>{const c=campo(k);if(!c)return;c.value=(antes?antes+' ':'')+t;c.dispatchEvent(new Event('input',{bubbles:true}))};
-  const tm=setTimeout(()=>{if(voz===v&&!v.vivo){try{r.abort()}catch(x){}sinVoz(campo(k))}},5000);
-  r.onstart=r.onaudiostart=()=>{v.vivo=true};
-  r.onresult=x=>{if(voz!==v)return;let t='';for(const q of x.results)t+=q[0].transcript;v.ok=!!t.trim();pon(t.trim())};
-  r.onerror=x=>{clearTimeout(tm);if(voz!==v)return;if(x.error==='no-speech'){voz=null;marcaVoz();toast('No te he oído. Pulsa y prueba otra vez')}else if(x.error==='network'){voz=null;marcaVoz();toast('Para dictar hace falta conexión')}else if(x.error!=='aborted')sinVoz(campo(k))};
-  r.onend=()=>{clearTimeout(tm);if(voz!==v)return;voz=null;marcaVoz();if(v.ok&&fin)fin()};
-  try{r.start();marcaVoz();navigator.vibrate&&navigator.vibrate(12)}catch(x){clearTimeout(tm);sinVoz(e)}}
+const oido=()=>{let e=$('#oido');if(!e){e=document.createElement('div');e.id='oido';document.body.append(e)}return e};
+// Pantalla de escucha: prep (abriendo el micrófono), oye (esperando), habla (te está oyendo), fin (entendido, a punto de enviar)
+const VT={prep:['Abriendo el micrófono…','Espera un segundo antes de hablar'],oye:['Te escucho','Habla con normalidad'],habla:['Te escucho','Cuando termines, quédate en silencio'],fin:['Te he entendido esto','Se envía solo en un momento']};
+function pintaOido(){const e=oido(),v=voz;if(!v){e.className='';e.innerHTML='';return}
+  if(e.dataset.e!==v.e||!e.innerHTML){e.dataset.e=v.e;const[t,h]=VT[v.e];e.className='ver '+v.e;e.innerHTML=`<div class="oc2" role="dialog" aria-modal="true" aria-label="Dictado"><div class="onda" aria-hidden="true"><i></i><i></i><i></i><b>${ic(v.e==='fin'?'check':'mic')}</b></div><h2 role="status">${t}</h2><p class="otx"></p><p class="hint">${h}</p>${v.e==='fin'?`<div class="cuenta"><i></i></div><div class="two">${btn('vsigue','Seguir hablando','sec')}${btn('venvia','Enviar ya','pri')}</div>`:v.e==='prep'?'':btn('vlisto','Ya está','pri full')}${btn('vcancela','Cancelar','txt')}</div>`}
+  e.querySelector('.otx').textContent=v.t?'«'+v.t+'»':''}
+const estado=(v,e)=>{if(voz===v&&v.e!==e){v.e=e;pintaOido()}};
+const vibra=x=>{try{navigator.vibrate&&navigator.vibrate(x)}catch(e){}};
+function acabaVoz(){if(voz){clearTimeout(voz.tm);clearTimeout(voz.te)}voz=null;marcaVoz();pintaOido()}
+function sinVoz(e){acabaVoz();if(e){e.focus();toast('Pulsa el micrófono del teclado y habla')}}
+// Algunos Android repiten lo anterior en cada trozo («el», «el jueves»): se queda con el más completo
+const junta=l=>{let t='';for(const q of l){const x=q[0].transcript.trim();if(!x)continue;t=!t||norm(x).startsWith(norm(t))?x:norm(t).endsWith(norm(x))?t:t+' '+x}return t};
+// fin: qué hacer con lo dictado. revisa: enseña el texto un momento antes de enviarlo
+function dicta(e,fin,revisa,previo){if(voz){const v=voz;acabaVoz();try{v.r.abort()}catch(x){}}if(!SR)return sinVoz(e);calla();
+  const k=vozK(e),antes=e.value.trim(),r=new SR();r.lang='es-ES';r.interimResults=true;r.maxAlternatives=1;const v=voz={r,k,fin,revisa,e:'prep',t:revisa?antes:'',antes,origen:previo===undefined?antes:previo};
+  const pon=t=>{const c=campo(k);if(!c)return;c.value=t;c.dispatchEvent(new Event('input',{bubbles:true}))};v.pon=pon;
+  v.tm=setTimeout(()=>{if(voz===v&&!v.vivo){try{r.abort()}catch(x){}sinVoz(campo(k))}},6000);
+  r.onstart=r.onaudiostart=()=>{if(!v.vivo&&voz===v)vibra(25);v.vivo=true;if(v.e==='prep')estado(v,'oye')};
+  r.onspeechstart=()=>estado(v,'habla');
+  r.onresult=x=>{if(voz!==v||v.e==='fin')return;const t=junta(x.results);if(!t)return;v.ok=true;const todo=(antes?antes+' ':'')+t;v.t=revisa?todo:t;pon(todo);estado(v,'habla');pintaOido()};
+  r.onerror=x=>{if(voz!==v)return;if(x.error==='no-speech'){acabaVoz();toast('No te he oído. Pulsa y prueba otra vez')}else if(x.error==='network'){acabaVoz();toast('Para dictar hace falta conexión')}else if(x.error==='aborted'){if(!v.ok)acabaVoz()}else sinVoz(campo(k))};
+  r.onend=()=>{if(voz!==v)return;clearTimeout(v.tm);if(!v.ok){if(v.vivo)toast('No te he oído. Pulsa y prueba otra vez');return acabaVoz()}vibra([15,60,15]);
+    if(!revisa){acabaVoz();return fin&&fin()}estado(v,'fin');v.te=setTimeout(()=>{if(voz===v){acabaVoz();fin&&fin()}},2600)};
+  pintaOido();marcaVoz();try{r.start()}catch(x){sinVoz(e)}}
 const calla=()=>{try{speechSynthesis.cancel()}catch(e){}};
 function lee(t){try{if(speechSynthesis.speaking)return calla();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';const v=speechSynthesis.getVoices().find(v=>/^es[-_]ES/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){toast('Este móvil no puede leer en voz alta')}}
 
@@ -65,7 +79,7 @@ setInterval(()=>{const l=Object.entries(cola);if(!l.length||document.hidden||!ia
 // Lo que Claude ve de la casa. Las cuentas solo si se permite en Ajustes
 const diaT=d=>`${DN[dow(d)]} ${dShort(d)}`;
 function contexto(){const t=today(),h=new Date(),yo=soy(),o=[],platos=d=>['d','c','n'].flatMap(m=>ents(d,m).filter(e=>!e.x).map(e=>`${MEALS[m].toLowerCase()}: ${e.r&&recOf(e.r)?recOf(e.r).n:e.nm}`)).join('; ');
-  const dia=d=>{const x=[];for(const p of ppl('a')){const s=shifts(d,p.id);x.push(`${p.n} ${s.length?s.map(s=>`${s.n||'trabajo'} ${hm(s.a)}-${hm(s.b)}`).join(', '):vacOf(d,p.id)?'vacaciones':'libre'}`)}for(const k of ppl('k')){const b=blocksOn(d,k.id);x.push(`${k.n} ${b.length?b.map(b=>`${b.n||'Cole'} ${hm(b.A)}-${hm(b.B)} (lleva ${who(b.ll)?nm(b.ll):'sin decidir'}, recoge ${who(b.re)?nm(b.re):'sin decidir'})`).join(', '):'sin cole'}`)}const w=warns(d);return x.join(' | ')+(w.length?' | AVISOS: '+w.join('; '):'')};
+  const dia=d=>{const x=[];for(const p of ppl('a')){const s=shifts(d,p.id);x.push(`${p.n} ${s.length?s.map(s=>`${s.n||'trabajo'} ${hm(s.a)}-${hm(s.b)}`).join(', '):vacOf(d,p.id)?'vacaciones':'libre'}`)}for(const k of ppl('k')){const b=blocksOn(d,k.id);x.push(`${k.n} ${b.length?b.map(b=>`${b.n||'Cole'} ${hm(b.A)}-${hm(b.B)} (lleva ${quienT(b.ll)}, recoge ${quienT(b.re)})`).join(', '):'sin cole'}`)}const w=warns(d);return x.join(' | ')+(w.length?' | AVISOS: '+w.join('; '):'')};
   const R=(a,b)=>{const l=[];for(let d=a;d<=b;d=addD(d,1))l.push(d);return l};
   o.push(`HOY: ${DN[dow(t)]} ${t}, ${hm(h.getHours()*60+h.getMinutes())}`,'QUIEN HABLA: '+(who(yo)?yo+' ('+nm(yo)+')':'no se sabe; si hace falta, pregúntalo'),'CALENDARIO: '+R(t,addD(t,20)).map(d=>diaT(d)+' = '+d).join('; '),
    'PERSONAS: '+S.fam.people.map(p=>`${p.id} ${p.n} (${{a:'adulto',k:'niña',c:'cuida de ellas'}[p.r]})`).join('; '),
@@ -103,9 +117,9 @@ function accion(x){if(!isO(x))return null;const n=aS(x.texto||x.nombre,120),fs=a
   return Object.keys(u).length?c('Cita',`Cambiar «${z.t}»: ${[u.t,u.d&&diaT(u.d),u.h&&'a las '+hm(mins(u.h)),u.w&&listY(u.w.map(nm)),u.l,u.n].filter(Boolean).join(', ')||'sin hora'}`,()=>Object.assign(hay(S.citas,z.id),u)):null}
  case'horario':{const p=ids(x.persona,'a')[0],s=tramos(x.tramos);if(!p||!fs.length||!Array.isArray(x.tramos)||s.length!==x.tramos.length)return null;return c('Horario',`${nm(p)}, ${listY(fs.map(diaT))}: ${tTx(s)}`,()=>fs.forEach(d=>{diaOver(d).w[p]=clone(s)}))}
  case'horario_fijo':{const p=ids(x.persona,'a')[0],s=tramos(x.tramos),ds=aL(x.dias,7).map(d=>DN.findIndex(z=>norm(z)===norm(aS(d,12)))).filter(i=>i>=0);if(!p||!ds.length||!Array.isArray(x.tramos)||s.length!==x.tramos.length)return null;return c('Horario de siempre',`${nm(p)}, todos los ${listY(ds.map(i=>DN[i]))}: ${tTx(s)}`,()=>ds.forEach(i=>{S.fam.tpl[i].w[p]=clone(s)}))}
- case'cole':{const p=ids(x.persona,'k')[0],ac=aS(x.actividad,40),a=hOk(x.desde),b=hOk(x.hasta),ll=ids(x.lleva).filter(i=>who(i).r!=='k')[0],re=ids(x.recoge).filter(i=>who(i).r!=='k')[0];if(!p||!fs.length)return null;
+ case'cole':{const p=ids(x.persona,'k')[0],ac=aS(x.actividad,40),a=hOk(x.desde),b=hOk(x.hasta),nad=z=>norm([].concat(z||'')[0]||'')==='nadie',ll=nad(x.lleva)?'-':ids(x.lleva).filter(i=>who(i).r!=='k')[0],re=nad(x.recoge)?'-':ids(x.recoge).filter(i=>who(i).r!=='k')[0];if(!p||!fs.length)return null;
   const busca=l=>l.find(z=>norm(z.n||'Cole')===norm(ac||'Cole'))||(!ac&&l[0]);const ok=fs.every(d=>busca((dayOf(d).b||{})[p]||[])||(a&&b&&b>a));if(!ok||!(a||b||ll||re))return null;
-  return c('Niñas',`${nm(p)}, ${listY(fs.map(diaT))}, ${ac||'Cole'}: ${[a&&'entra a las '+hm(mins(a)),b&&'sale a las '+hm(mins(b)),ll&&'la lleva '+nm(ll),re&&'la recoge '+nm(re)].filter(Boolean).join(', ')}`,()=>fs.forEach(d=>{const D=diaOver(d),l=D.b[p]=D.b[p]||[];let z=busca(l);if(!z){z={n:ac||'Cole',a,b,ll:'',re:''};l.push(z)}const A=a||z.a,B=b||z.b;if(mins(B)>mins(A)){z.a=A;z.b=B}if(ll)z.ll=ll;if(re)z.re=re}))}
+  return c('Niñas',`${nm(p)}, ${listY(fs.map(diaT))}, ${ac||'Cole'}: ${[a&&'entra a las '+hm(mins(a)),b&&'sale a las '+hm(mins(b)),ll&&(ll==='-'?'no hace falta llevarla':'la lleva '+nm(ll)),re&&(re==='-'?'no hace falta recogerla':'la recoge '+nm(re))].filter(Boolean).join(', ')}`,()=>fs.forEach(d=>{const D=diaOver(d),l=D.b[p]=D.b[p]||[];let z=busca(l);if(!z){z={n:ac||'Cole',a,b,ll:'',re:''};l.push(z)}const A=a||z.a,B=b||z.b;if(mins(B)>mins(A)){z.a=A;z.b=B}if(ll)z.ll=ll;if(re)z.re=re}))}
  case'dias_libres':{const l=aL(Array.isArray(x.quien)?x.quien:[x.quien],8).map(String),q=[...(l.some(z=>/^ni[nñ]/i.test(z)||(who(z)||{}).r==='k')?['k']:[]),...ids(l,'a')],a=fOk(x.desde),b=fOk(x.hasta)||a;if(!q.length||!a||b<a)return null;const h={n:aS(x.motivo,60),a,b,q};return c('Días libres',`${cap(holWho(h))}, ${a===b?diaT(a):diaT(a)+' al '+diaT(b)}${h.n?' ('+h.n+')':''}`,()=>{S.fam.hol.push({id:uid(),...h});for(const d in S.fam.over)if(d>=a&&d<=b){const o=S.fam.over[d];if(q.includes('k'))o.b={};o.w=sinTrab(o.w,q)}})}
  case'menu':{const d=fOk(x.fecha),m=MM[norm(aS(x.momento,12))],pl=cap(aS(x.plato,90));if(!d||!m||!pl)return null;const r=findRec(pl),v=ents(d,m).map(e=>e.r&&recOf(e.r)?recOf(e.r).n:e.nm);return c('Menú',`${cap(diaT(d))}, ${MEALS[m].toLowerCase()}: ${r?r.n:pl}${v.length?` (en lugar de ${listY(v)})`:''}${r?'':'. Sin receta'}`,()=>{(S.plan[d]=S.plan[d]||{})[m]=[];addEnt(d,m,r?mkEnt(r):{id:uid(),nm:pl,p:S.cfg.pers});if(m==='d')S.cfg.des=true})}
  case'menu_quitar':{const d=fOk(x.fecha),m=MM[norm(aS(x.momento,12))];return d&&m&&ents(d,m).length?c('Menú',`Quitar la ${MEALS[m].toLowerCase()} del ${diaT(d)}`.replace('la desayuno','el desayuno'),()=>{S.plan[d][m]=[]}):null}
@@ -176,10 +190,14 @@ const nuevaRec=r=>{const ya=findRec(r.n);if(ya)return ya;const id='u_'+uid(),j={
 const manda=(l,t,mo)=>{dice({de:'y',t,f:l?l.x.f.length:0});const h=charla.slice(-9,-1).filter(m=>!m.err).map(m=>(m.de==='y'?'PERSONA: ':'AYUDANTE: ')+m.t+(m.ac&&m.ac.length?` [propuso: ${m.ac.map(a=>a.tx).join('; ')}. ${m.st==='ok'?'Aceptado':m.st?'Descartado':'Sin decidir'}]`:'')).join('\n');pide('casa',{contexto:contexto(),texto:(h?'CONVERSACIÓN ANTERIOR:\n'+h+'\n\n':'')+'PETICIÓN: '+t,archivos:l?l.x.f:[],...(mo?{modelo:mo}:{})},{q:t,fo:l&&l.x.f.length?1:0})};
 Object.assign(A,{
  pideme:()=>{open('casa',{x:{txt:'',f:[]}});despierta();abajo(topL())},
- pidevoz(){A.pideme();const e=topL().el.querySelector('textarea');if(e)dicta(e,()=>{if(topL()&&topL().k==='casa')A.cenvia()})},
- dicta(e,b){const i=b.parentNode.querySelector('.in'),c=topL()&&topL().k==='casa';dicta(i,c?()=>{if(topL()&&topL().k==='casa')A.cenvia()}:i.dataset.s==='nt'?()=>{const f=campo(vozK(i));if(f)f.closest('form').requestSubmit()}:i.dataset.s==='ni'?()=>{const f=campo(vozK(i));if(f&&f.value.trim()){const l=f.value.split(/\s*,\s*|\s+y\s+/).map(x=>x.trim()).filter(Boolean);f.value='';act(l.length===1?l[0]+', añadido':l.length+' cosas añadidas',()=>l.forEach(x=>addItem(x)))}}:null)},
+ pidevoz(){A.pideme();const e=topL().el.querySelector('textarea');if(e)dicta(e,()=>{if(topL()&&topL().k==='casa')A.cenvia()},true)},
+ vlisto(){const v=voz;if(!v)return;try{v.r.stop()}catch(x){}setTimeout(()=>{if(voz===v&&v.e!=='fin')v.r.onend()},1500)},
+ vcancela(){const v=voz;if(!v)return;acabaVoz();try{v.r.abort()}catch(x){}v.pon(v.origen)},
+ venvia(){const v=voz;if(!v)return;acabaVoz();v.fin&&v.fin()},
+ vsigue(){const v=voz,c=v&&campo(v.k);if(c)dicta(c,v.fin,true,v.origen)},
+ dicta(e,b){const i=b.parentNode.querySelector('.in'),c=topL()&&topL().k==='casa';dicta(i,c?()=>{if(topL()&&topL().k==='casa')A.cenvia()}:i.dataset.s==='nt'?()=>{const f=campo(vozK(i));if(f)f.closest('form').requestSubmit()}:i.dataset.s==='ni'?()=>{const f=campo(vozK(i));if(f&&f.value.trim()){const l=f.value.split(/\s*,\s*|\s+y\s+/).map(x=>x.trim()).filter(Boolean);f.value='';act(l.length===1?l[0]+', añadido':l.length+' cosas añadidas',()=>l.forEach(x=>addItem(x)))}}:null,c)},
  cej:e=>{topL().x.txt=e.t;A.cenvia()},
- cenvia(){const l=topL(),t=l.x.txt.trim();if(enCola('casa'))return toast('Espera a que conteste');if(!t&&!l.x.f.length)return toast('Escribe o di qué necesitas');if(l.x.f.reduce((s,f)=>s+f.datos.length,0)>12e6)return toast(IAERR.pesado);if(voz){const v=voz;voz=null;v.r.abort()}
+ cenvia(){const l=topL(),t=l.x.txt.trim();if(enCola('casa'))return toast('Espera a que conteste');if(!t&&!l.x.f.length)return toast('Escribe o di qué necesitas');if(l.x.f.reduce((s,f)=>s+f.datos.length,0)>12e6)return toast(IAERR.pesado);
   const r=!l.x.f.length&&rapida(t);if(r){l.x.txt='';dice({de:'y',t});dice({de:'c',t:`Apuntado en la compra: ${listY(r)}.`});act('Añadido a la compra',()=>r.forEach(x=>addItem(x)))}else{manda(l,t||'Mira lo que te mando y dime qué habría que apuntar');l.x={txt:'',f:[]};paint(l)}abajo(l)},
  cotra:e=>{if(enCola('casa'))return;const m=charla[+e.i];if(!m)return;charla.splice(+e.i,1);const y=charla.map(x=>x.de).lastIndexOf('y');if(y>=0&&charla[y].t===m.q)charla.splice(y,1);manda(null,m.q);repinta('casa')},
  cson(e){if(enCola('casa'))return;const m=charla[+e.i];if(!m)return;if(m.fo)return toast('Vuelve a añadir la foto y envíalo');charla.splice(+e.i,1);const y=charla.map(x=>x.de).lastIndexOf('y');if(y>=0)charla.splice(y,1);manda(null,m.q,'sonnet');repinta('casa')},

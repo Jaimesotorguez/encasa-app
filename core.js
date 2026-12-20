@@ -149,13 +149,17 @@ function hoursWk(w,p){const o={};for(const d of week(w))for(const s of shifts(d,
 const dayWork=(d,p)=>shifts(d,p).filter(s=>!s.n).reduce((t,s)=>t+s.b-s.a,0);
 const hText=m=>{const h=Math.floor(m/60),r=m%60;return[h||!r?h+' h':'',r?r+' min':''].filter(Boolean).join(' ')};
 const blocksOn=(d,k)=>(dayOf(d).b[k]||[]).filter(b=>b.a&&b.b&&mins(b.b)>mins(b.a)).map(b=>({...b,A:mins(b.a),B:mins(b.b)})).sort((x,y)=>x.A-y.A);
+// En «lleva» y «recoge», '-' quiere decir que no hace falta nadie
+const quienT=v=>v==='-'?'no hace falta':who(v)?nm(v):'sin decidir';
+const vecino=(l,b,f)=>{const s=l.filter(x=>x.a&&x.b).sort((x,y)=>mins(x.a)-mins(y.a)),i=s.indexOf(b);return s[f==='ll'?i-1:i+1]};
 const carer=id=>{const p=who(id);return p&&p.r==='c'};
 function segs(d,k){const bl=blocksOn(d,k),ca=(dayOf(d).c||[]).filter(c=>c.a&&c.b&&who(c.p)&&(c.g==='*'||c.g===k)).map(c=>({...c,A:mins(c.a),B:mins(c.b)}));
   const ad=ppl('a').map(p=>[p.id,workOn(d,p.id)]);const cut=new Set([DAY0,DAY1]);
   const put=t=>{if(t>DAY0&&t<DAY1)cut.add(t)};bl.forEach(b=>{put(b.A);put(b.B)});ca.forEach(b=>{put(b.A);put(b.B)});ad.forEach(x=>x[1].forEach(w=>{put(w[0]);put(w[1])}));
   const c=[...cut].sort((a,b)=>a-b),o=[];
   for(let i=0;i<c.length-1;i++){const t=(c[i]+c[i+1])/2;let s;const b=bl.find(b=>b.A<=t&&t<b.B),m=ca.filter(b=>b.A<=t&&t<b.B);
-    if(b)s={t:'b',n:b.n||'Cole'};else if(m.length)s={t:'w',p:[...new Set(m.map(x=>x.p))]};else{
+    const an=bl.filter(b=>b.B<=t).pop(),si=bl.find(b=>b.A>t);
+    if(b)s={t:'b',n:b.n||'Cole'};else if(an&&si&&an.re==='-'&&si.ll==='-')s={t:'b',n:an.n||'Cole'};else if(m.length)s={t:'w',p:[...new Set(m.map(x=>x.p))]};else{
       const fr=ad.filter(x=>!x[1].some(w=>w[0]<=t&&t<w[1])).map(x=>x[0]);
       if(fr.length)s={t:'w',p:fr};else{const nx=bl.find(b=>b.A>t),pv=bl.filter(b=>b.B<=t).pop();
         // si la lleva o la recoge alguien que cuida de ellas, se queda con ella hasta que haya un adulto libre
@@ -166,7 +170,7 @@ const porque=(w,v)=>w[2]?'tiene '+w[2].toLowerCase():+v?'trabaja o va de camino'
 // Por qué un adulto no puede llevar (ll) o recoger (re) a esa hora; null si puede
 const choca=(d,p,f,t)=>who(p)&&who(p).r==='a'?workOn(d,p).find(w=>w[0]<=(f==='ll'?t-1:t)&&(f==='ll'?t-1:t)<w[1])||null:null;
 function warns(d){const o=[],pon=(k,a,b)=>{const x=o.find(x=>x.a===a&&x.b===b);x?x.k.push(k.n):o.push({a,b,k:[k.n]})};for(const k of ppl('k')){for(const b of blocksOn(d,k.id)){const z=b.n||'Cole';
-      for(const[f,t,v]of[['ll',b.A,'llevar'],['re',b.B,'recoger']]){if(!who(b[f]))pon(k,`Falta decidir quién va a ${v} a `,` (${z}, ${hm(t)})`);
+      for(const[f,t,v]of[['ll',b.A,'llevar'],['re',b.B,'recoger']]){if(b[f]==='-')continue;if(!who(b[f]))pon(k,`Falta decidir quién va a ${v} a `,` (${z}, ${hm(t)})`);
         else{const w=choca(d,b[f],f,t);if(w)pon(k,`${nm(b[f])} tiene que ${v} a `,` a las ${hm(t)}, pero a esa hora ${porque(w,who(b[f]).v)}`)}}}
     for(const s of segs(d,k.id))if(s.t==='x')pon(k,'Nadie está con ',` de ${hm(s.a)} a ${hm(s.b)}`)}
   return[...o.map(x=>x.a+listY(x.k)+x.b),...warnCitas(d)]}
