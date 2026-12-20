@@ -75,11 +75,11 @@ familia(){const w=monday(ui.fday),v=ui.fv;
   <div class="acts">${btn('hol','Vacaciones y días sin cole','sec')}${btn('people','Personas y trayectos','sec')}</div>`}
 };
 const tRow=t=>`<div class="it${t.done?' ok':''}"><button class="tk one" data-a="tdo" data-id="${esc(t.id)}" role="checkbox" aria-checked="${!!t.done}" aria-label="Hecha: ${esc(t.t)}"><i>${ic('check')}</i></button><button class="tx" data-a="task" data-id="${esc(t.id)}"><span>${esc(t.t)}</span><small><i style="background:${t.w==='*'?'var(--pri)':t.w&&who(t.w)?colOf(t.w):'var(--mut)'}"></i>${esc(whoT(t))}${t.done?`, hecha ${dRel(t.done)}`:t.due?`, ${dRel(t.due)}`:''}</small></button></div>`;
-const CATF=()=>[['*','Todas'],['fav','Favoritas'],...Object.entries(CATS),['veg','Sin carne ni pescado'],['30','Hasta 30 min'],['mias','Las nuestras']];
+const CATF=()=>[['*','Todas'],['dos','Cenas para dos'],['fav','Favoritas'],...Object.entries(CATS),['veg','Sin carne ni pescado'],['30','Hasta 30 min'],['mias','Las nuestras']];
 const catChips=(a,v)=>CATF().map(([k,n])=>chip(a,n,k===v,{v:k})).join('');
 function recList(q,c,a,ord){const n=norm(q).split(' ').filter(Boolean);
-  const l=allRec().filter(r=>(c==='*'||(c==='fav'?S.fav.includes(r.id):c==='veg'?isVeg(r):c==='30'?r.t<=30:c==='mias'?!!S.rec[r.id]:r.cat===c))&&(()=>{const h=norm(r.n+' '+r.ing.map(x=>ingOf(x[0]).n).join(' '));return n.every(w=>h.includes(w))})());if(ord)l.sort((a,b)=>ord(a)-ord(b));
-  return l.length?`<div class="rl">${l.map(r=>`<button class="rc" data-a="${a}" data-id="${esc(r.id)}">${plate(r)}<span><b>${esc(r.n)}</b><small>${[kcal(r)!=null?K(kcal(r)):'',r.t?r.t+' min':''].filter(Boolean).join(', ')}</small></span>${S.fav.includes(r.id)?`<i class="fv">${ic('star')}</i>`:''}</button>`).join('')}</div>`:`<div class="empty"><h2>No hay recetas así</h2><p>Prueba con otra palabra o cambia el filtro.</p>${a==='rec'?btn('newrec','Crear receta','sec'):''}</div>`}
+  const l=allRec().filter(r=>(c==='*'||(c==='fav'?S.fav.includes(r.id):c==='veg'?isVeg(r):c==='30'?r.t<=30:c==='mias'?!!S.rec[r.id]:c==='dos'?r.tag==='Cenas para dos':r.cat===c))&&(()=>{const h=norm(r.n+' '+r.ing.map(x=>ingOf(x[0]).n).join(' '));return n.every(w=>h.includes(w))})());if(ord)l.sort((a,b)=>ord(a)-ord(b));
+  return l.length?`<div class="rl">${l.map(r=>`<button class="rc" data-a="${a}" data-id="${esc(r.id)}">${plate(r)}<span>${r.tag?`<em class="tag">${esc(r.tag)}</em>`:''}<b>${esc(r.n)}</b><small>${[kcal(r)!=null?K(kcal(r)):'',r.t?r.t+' min':''].filter(Boolean).join(', ')}</small></span>${S.fav.includes(r.id)?`<i class="fv">${ic('star')}</i>`:''}</button>`).join('')}</div>`:`<div class="empty"><h2>No hay recetas así</h2><p>Prueba con otra palabra o cambia el filtro.</p>${a==='rec'?btn('newrec','Crear receta','sec'):''}</div>`}
 
 // ---------- familia: dibujo de horas
 const pc=m=>(Math.min(DAY1,Math.max(DAY0,m))-DAY0)/(DAY1-DAY0)*100;
@@ -142,7 +142,7 @@ ent(l){const e=ents(l.d,l.m)[l.i];if(!e)return sheet('Plato','');const r=e.r&&re
   ${l.d<=today()?btn('skip',e.x?'Sí lo comimos':'Al final no lo comimos','sec full'):''}<div class="two">${btn('otro','Proponme otro','sec')}${btn('swap','Elegir otro','sec')}</div>
   <h3>Mover a otro día</h3><div class="chips wrap">${week(monday(l.d)).map(d=>chip('move',`${cap(DN[dow(d)].slice(0,3))} ${dt(d).getDate()}`,d===l.d,{d})).join('')}</div><div class="chips wrap">${slots().map(s=>chip('movem',MEALS[s],s===l.m,{m:s})).join('')}</div>${btn('delent','Quitar del menú','txt bad')}`)},
 receta(l){const r=recOf(l.id);if(!r)return page('Receta','');const k=kcal(r),h=eaten(r.id),f=S.fav.includes(r.id),nu=r.ing.filter(x=>ingOf(x[0]).k==null).length;
-  return page('',`<div class="hero">${plate(r)}<h1>${esc(r.n)}</h1><p>${[k!=null?`<b>${num(k)}</b> kcal por ración`:'',r.t?`<b>${r.t}</b> min`:''].filter(Boolean).join('<br>')}</p></div>
+  return page('',`<div class="hero">${plate(r)}${r.tag?`<em class="tag">${esc(r.tag)}</em>`:''}<h1>${esc(r.n)}</h1><p>${[k!=null?`<b>${num(k)}</b> kcal por ración`:'',r.t?`<b>${r.t}</b> min`:''].filter(Boolean).join('<br>')}</p></div>
   ${h.length?`<p class="hint mid">La última vez fue ${dRel(h[0])}. ${h.length>1?`La habéis comido ${h.length} veces.`:''}</p>`:''}
   <div class="step"><h3>Ingredientes</h3>${stepper('rpers',l.p,'rac.')}</div><ul class="ings">${r.ing.map(([i,q])=>`<li><span>${esc(ingOf(i).n)}</span><em>${qCook(i,q*l.p/(r.sv||4))}</em></li>`).join('')}</ul>
   <h3>Preparación</h3><ol class="steps">${r.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
@@ -219,7 +219,7 @@ const A={
  swap(){const l=topL();close();A.pick({d:l.d,m:l.m,rep:l.i})},
  move:e=>mv(e.d,null),movem:e=>mv(null,e.m),
  delent(){const l=topL();close();act('Plato quitado',()=>ents(l.d,l.m).splice(l.i,1))},
- rec:e=>open('receta',{id:e.id,p:+e.p||S.cfg.pers}),rpers:e=>{topL().p=clampP(topL().p+ +e.n);paint(topL())},
+ rec:e=>open('receta',{id:e.id,p:+e.p||racDe(recOf(e.id))}),rpers:e=>{topL().p=clampP(topL().p+ +e.n);paint(topL())},
  fav:e=>{const i=S.fav.indexOf(e.id);i<0?S.fav.push(e.id):S.fav.splice(i,1);commit()},
  toplan:e=>open('toplan',{id:e.id,p:topL().p,w:monday(today())}),lw:e=>{topL().w=addD(topL().w,+e.n);paint(topL())},
  doplan(e){const l=topL(),r=recOf(l.id);close();act(`Añadido al ${DN[dow(e.d)]}`,()=>addEnt(e.d,e.m,{...mkEnt(r),p:l.p}))},

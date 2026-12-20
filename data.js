@@ -374,6 +374,8 @@ const ING = {};
 ING_TXT.trim().split('\n').forEach(l=>{const[id,n,sec,k,c,f,u,g,m]=l.split('|');ING[id]={id,n,sec,k:+k,c,f,u:u||'',g:+g||0,ml:(m||'').includes('L'),meat:(m||'').includes('M')}});
 const REC = {};
 REC_TXT.forEach(([id,n,cat,t,m,ing,s,sv])=>{REC[id]={id,n,cat,t,m,sv:sv||4,ing:ing.split(',').map(x=>{const[i,q]=x.trim().split(' ');return[i,+q]}),s:s.split('|')}});
+// Las 18 cenas que pasó Jaime el 20/12/2026: llevan su propia etiqueta
+['langosmango','bowlternera','berenpizza','teriyaki','quesasalmon','berenfeta','pollocoreano','salmonglaseado','tacosternera','currygambas','solomillomanzana','bowltzatziki','satay','merluzaazafran','bulgogi','curryrojogambon','solomillonaranja','pokesalmon'].forEach(id=>{REC[id].tag='Cenas para dos'});
 const BASICS = ['Papel higiénico','Leche','Huevos','Pan','Café','Agua','Detergente','Lavavajillas','Papel de cocina','Bolsas de basura','Gel de ducha','Champú','Pasta de dientes','Servilletas','Yogures','Fruta variada'];
 // palabras clave para colocar lo que se añade a mano
 const KEYS = {

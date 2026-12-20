@@ -85,7 +85,9 @@ const MEALS={d:'Desayuno',c:'Comida',n:'Cena'};
 const slots=()=>S.cfg.des?['d','c','n']:['c','n'];
 const ents=(d,m)=>(S.plan[d]&&S.plan[d][m])||[];
 const addEnt=(d,m,e)=>{(S.plan[d]=S.plan[d]||{});(S.plan[d][m]=S.plan[d][m]||[]).push(e)};
-const mkEnt=r=>({id:uid(),r:r.id,nm:r.n,p:S.cfg.pers});
+// Las cenas para dos entran con 2 raciones; el resto, con las de Ajustes
+const racDe=r=>r&&r.tag==='Cenas para dos'?Math.min(2,S.cfg.pers):S.cfg.pers;
+const mkEnt=r=>({id:uid(),r:r.id,nm:r.n,p:racDe(r)});
 const entK=e=>{const r=e.r&&recOf(e.r);return r?kcal(r):null};
 const dayK=d=>Object.values(S.plan[d]||{}).flat().reduce((s,e)=>s+(e.x?0:entK(e)||0),0);
 function eaten(id){const t=today(),o=[];for(const d in S.plan)if(d<=t)for(const m in S.plan[d])if(S.plan[d][m].some(e=>e.r===id&&!e.x))o.push(d);return o.sort().reverse()}
