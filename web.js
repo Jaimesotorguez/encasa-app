@@ -50,6 +50,8 @@ window.Native={
  nubeUnirse:(code,p)=>hilo('alta',async()=>alta(await acepta(code,p))),
  nubeConfirmar:()=>hilo('listo',async()=>{if(!prueba||!set('encasa.nube',JSON.stringify(prueba)))throw falta('otro');prueba=null;return{st:'ok'}}),
  nubeInvitar:()=>hilo('invita',async()=>{const p=clave();return{st:'ok',clave:p,codigo:await invita(cfg(),p)}}),
+ // Sustituye el archivo compartido, aunque esté cifrado con otra llave. La versión anterior queda en el historial de GitHub
+ nubePisar:t=>hilo('pisa',async()=>{const c=cfg();if(!c)throw falta('clave');const r=await http('GET',`/repos/${c.repo}/contents/${FILE}`,c.token);if(r.s!==200&&r.s!==404)throw falta(r.s===403?'permiso':'github');return sube(c,t,r.s===200?r.j.sha:'')}),
  nubeBajar:e=>hilo('baja',async()=>{const c=cfg();if(!c)throw falta('clave');return baja(c,e)}),
  iaPedir:(id,o)=>hilo('iasube',async()=>{const c=cfg();if(!c)throw falta('clave');return iaSube(c,id,o)},id),
  iaMirar:id=>hilo('iamira',async()=>{const c=cfg();if(!c)throw falta('clave');return iaMira(c,id)},id),
