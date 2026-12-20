@@ -30,7 +30,7 @@ const dRel=s=>{const n=diff(today(),s);return n===0?'hoy':n===1?'mañana':n===-1
 // ---------- estado
 const COLS=['#2C6FD1','#B5471B','#2E8B4A','#A83C88','#8A6200','#14808A','#6A4FC0','#B02A46'];
 const emptyDay=()=>({w:{},b:{},c:[]});
-const fresh=()=>({v:1,cfg:{pers:4,des:false,ok:false},plan:{},rec:{},ing:{},hid:[],fav:[],shop:{wk:null,from:null,sig:'',items:[]},bought:{},secMem:{},cnt:{},tasks:[],money:[],diet:{},
+const fresh=()=>({v:1,cfg:{pers:4,des:false,ok:false},plan:{},rec:{},ing:{},hid:[],fav:[],shop:{wk:null,from:null,sig:'',items:[]},bought:{},secMem:{},cnt:{},tasks:[],money:[],diet:{},rut:[],citas:[],batch:{},
   fam:{people:[{id:'a1',n:'Yo',r:'a',c:0},{id:'a2',n:'Mi mujer',r:'a',c:1},{id:'k1',n:'Niña 1',r:'k',c:3},{id:'k2',n:'Niña 2',r:'k',c:5}],tpl:[0,1,2,3,4,5,6].map(emptyDay),over:{},hol:[]}});
 const fill=o=>{const f=fresh();const r={...f,...o};r.cfg={...f.cfg,...o.cfg};r.shop={...f.shop,...o.shop};r.fam={...f.fam,...o.fam};for(const d in r.plan)for(const m in r.plan[d])r.plan[d][m].forEach((e,i)=>{if(!e.id)e.id=(e.r||e.nm)+'#'+i});return r};
 const Native=typeof window!=='undefined'?window.Native:null;
@@ -166,7 +166,7 @@ function warns(d){const o=[];for(const k of ppl('k')){for(const b of blocksOn(d,
       for(const[f,t,v]of[['ll',b.A-1,'llevar'],['re',b.B,'recoger']]){if(!who(b[f]))o.push(`Falta decidir quién va a ${v} a ${k.n} (${z}, ${hm(f==='ll'?b.A:b.B)})`);
         else if(who(b[f]).r==='a'){const w=workOn(d,b[f]).find(w=>w[0]<=t&&t<w[1]);if(w)o.push(`${nm(b[f])} tiene que ${v} a ${k.n} a las ${hm(f==='ll'?b.A:b.B)}, pero a esa hora ${w[2]?'tiene '+w[2].toLowerCase():+who(b[f]).v?'trabaja o va de camino':'está trabajando'}`)}}}
     for(const s of segs(d,k.id))if(s.t==='x')o.push(`Nadie está con ${k.n} de ${hm(s.a)} a ${hm(s.b)}`)}
-  return o}
+  return[...o,...warnCitas(d)]}
 const famEmpty=()=>S.fam.tpl.every(t=>!Object.values(t.w).flat().length&&!Object.values(t.b).flat().length)&&!Object.keys(S.fam.over).length;
 
 // ---------- tareas

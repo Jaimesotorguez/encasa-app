@@ -24,7 +24,7 @@ function nubeInicio(){if(!Native||!Native.nubeEstado)return;N.repo=Native.nubeEs
   try{const o=JSON.parse(Native.nubeBase()||'{}');N.base=o.base||null;N.sha=o.sha||'';N.seen=o.seen||[];N.last=o.last||0}catch(e){}N.next=0}
 const nubeGuarda=()=>Native.nubeGuardaBase(JSON.stringify({base:N.base,sha:N.sha,seen:N.seen,last:N.last}));
 function nubeToca(){if(!N.on)return;N.pend=true;N.next=Math.min(N.next,Math.max(Date.now()+2500,N.push+8000))}
-const nubeLibre=()=>{const e=document.activeElement;return!L.some(l=>!['receta','hist','diario'].includes(l.k))&&!(e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&(e.value||e.dataset.s!=='ni'))};
+const nubeLibre=()=>{const e=document.activeElement;return!L.some(l=>!['receta','hist','diario','casa','nevera','batch'].includes(l.k))&&!(e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&(e.value||e.dataset.s!=='ni'))};
 function nubeRender(){const ni=document.activeElement&&document.activeElement.id==='ni';const t=$('#main .chips'),x=t?t.scrollLeft:0;render();const n=$('#main .chips');if(n)n.scrollLeft=x;if(ni)$('#ni').focus()}
 function nubeCiclo(){if(!N.on||N.busy)return;N.busy=true;N.next=Date.now()+(ui.tab==='compra'?10000:20000);Native.nubeBajar(N.sha?N.etag:'')}
 function nubeFin(err){const a=N.err+N.pend;N.busy=false;N.err=err||'';if(err)N.next=Date.now()+(['red','github','otro'].includes(err)?15000:err==='espera'?120000:300000);else{N.last=Date.now();N.pend=!eq(S,N.base)}

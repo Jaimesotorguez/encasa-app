@@ -28,10 +28,10 @@ async function acepta(code,p){const i=code.indexOf('ENCASA1.');if(i<0)throw falt
 function clave(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';while(s.length<10){const x=azar(1)[0];if(x<a.length*8)s+=a[x%a.length]}return s.slice(0,5)+'-'+s.slice(5)}
 // Lectura con Claude: el pedido va a la rama «ia» del repositorio privado y GitHub deja allí la respuesta
 async function iaSube(c,id,o){const body=JSON.stringify({message:'Pedido',branch:'ia',content:b64(te.encode(JSON.stringify(o)))});for(let i=0;;i++){const r=await http('PUT',`/repos/${c.repo}/contents/pedidos/${id}.json`,c.token,'',body,120);
-  if(r.s===200||r.s===201)return{st:'ok',id};if((r.s===409||r.s===422)&&i<3){await new Promise(z=>setTimeout(z,1200*(i+1)));continue}throw falta(r.s===404?'sinrama':r.s===403?'permiso':r.s===413?'pesado':'github')}}
+  if(r.s===200||r.s===201)return{st:'ok',id};if((r.s===409||r.s===422)&&i<5){await new Promise(z=>setTimeout(z,500*(i+1)+Math.random()*400));continue}throw falta(r.s===404?'sinrama':r.s===403?'permiso':r.s===413?'pesado':'github')}}
 async function iaMira(c,id){const r=await http('GET',`/repos/${c.repo}/contents/respuestas/${id}.json?ref=ia`,c.token);if(r.s===404)return{st:'espera',id};if(r.s!==200||r.j.encoding!=='base64')throw falta('github');return{st:'listo',id,text:td.decode(de64(r.j.content))}}
 const cfg=()=>{try{return JSON.parse(get('encasa.nube'))}catch(e){return null}};let prueba=null;
-const hilo=(k,f)=>{f().catch(e=>({st:'error',err:e.c||'otro'})).then(r=>onNube(k,JSON.stringify(r)))};
+const hilo=(k,f,id)=>{f().catch(e=>({st:'error',err:e.c||'otro',id})).then(r=>onNube(k,JSON.stringify(r)))};
 const alta=async c=>{const n=cfg(),r=await baja(c);prueba=c;return{...r,misma:!!n&&n.key===c.key}};
 const copia=t=>navigator.clipboard.writeText(t).then(()=>nativeMsg('Copiado. Pégalo donde quieras enviarlo'),()=>nativeMsg('No se ha podido compartir'));
 const manda=(d,alt)=>navigator.share?navigator.share(d).catch(e=>{if(e.name!=='AbortError')alt()}):alt();
@@ -51,8 +51,8 @@ window.Native={
  nubeConfirmar:()=>hilo('listo',async()=>{if(!prueba||!set('encasa.nube',JSON.stringify(prueba)))throw falta('otro');prueba=null;return{st:'ok'}}),
  nubeInvitar:()=>hilo('invita',async()=>{const p=clave();return{st:'ok',clave:p,codigo:await invita(cfg(),p)}}),
  nubeBajar:e=>hilo('baja',async()=>{const c=cfg();if(!c)throw falta('clave');return baja(c,e)}),
- iaPedir:(id,o)=>hilo('iasube',async()=>{const c=cfg();if(!c)throw falta('clave');return iaSube(c,id,o)}),
- iaMirar:id=>hilo('iamira',async()=>{const c=cfg();if(!c)throw falta('clave');return iaMira(c,id)}),
+ iaPedir:(id,o)=>hilo('iasube',async()=>{const c=cfg();if(!c)throw falta('clave');return iaSube(c,id,o)},id),
+ iaMirar:id=>hilo('iamira',async()=>{const c=cfg();if(!c)throw falta('clave');return iaMira(c,id)},id),
  iaPagina:q=>{const c=cfg();return c?'https://github.com/'+c.repo+({clave:'/settings/secrets/actions/new',marcha:'/actions'}[q]||''):'https://github.com'},
  nubeSubir:(t,s)=>hilo('sube',async()=>{const c=cfg();if(!c)throw falta('clave');return sube(c,t,s)})
 };
